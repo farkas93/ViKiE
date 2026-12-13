@@ -15,6 +15,10 @@
 
 static const uint kThreadsPerGroup = 256u;
 
+// Workgroup-shared scratch for the tree reduction (global scope: Slang does not
+// allow `groupshared` on function-local variables).
+groupshared float partial[kThreadsPerGroup];
+
 // Read-only inputs (push constants, checked at build time to be <= 160 B total).
 public struct GemvF32In {
     public float* w; // [M, K] row-major weight matrix
@@ -33,8 +37,6 @@ void gemv_f32(uint3 group_id : SV_GroupID,
               uint local_id  : SV_GroupIndex,
               uniform GemvF32In input,
               uniform GemvF32Out output) {
-    groupshared float partial[kThreadsPerGroup];
-
     // One workgroup per row; wrap x at 65535 like the vkrt demo grid mapping.
     let row = group_id.y * 65535u + group_id.x;
     if (row >= input.M) return; // whole workgroup exits together; barrier-safe.
