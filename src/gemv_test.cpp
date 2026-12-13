@@ -89,7 +89,8 @@ int main(int argc, char** argv) {
     std::printf("[vokie] GPU: %s (free VRAM: %.0f MiB)\n", dev.name().data(),
                 static_cast<double>(dev.free_vram()) / (1024.0 * 1024.0));
 
-    vkrt::ScratchArena arena = dev.create_arena(64ULL << 20);
+    // Arena must hold the largest staged case: W (M*K*4 B) + x + out.
+    vkrt::ScratchArena arena = dev.create_arena(128ULL << 20);
 
     if (!bench_only) {
         struct Case { std::uint32_t M, K; };
