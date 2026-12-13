@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "No Vulkan 1.3 GPU found.\n");
         return 1;
     }
-    std::printf("[vokie] GPU: %s (free VRAM: %.0f MiB)\n", dev.name().data(),
+    std::printf("[ViKiE] GPU: %s (free VRAM: %.0f MiB)\n", dev.name().data(),
                 static_cast<double>(dev.free_vram()) / (1024.0 * 1024.0));
 
     // Arena must hold the largest staged case: W (M*K*4 B) + x + out.
@@ -102,16 +102,16 @@ int main(int argc, char** argv) {
 
             std::vector<float> gpu(c.M, std::numeric_limits<float>::quiet_NaN());
             if (!gemv_gpu_eval(dev, arena, data.w, c.M, c.K, data.x, gpu)) {
-                std::fprintf(stderr, "[vokie] FAIL: eval() error at M=%u K=%u\n", c.M, c.K);
+                std::fprintf(stderr, "[ViKiE] FAIL: eval() error at M=%u K=%u\n", c.M, c.K);
                 return 1;
             }
             const double err = max_rel_err(gpu, ref);
             const bool ok = err < 1e-4;
-            std::printf("[vokie] M=%-5u K=%-5u max_rel_err=%.3e %s\n", c.M, c.K, err,
+            std::printf("[ViKiE] M=%-5u K=%-5u max_rel_err=%.3e %s\n", c.M, c.K, err,
                         ok ? "OK" : "FAIL");
             if (!ok) return 1;
         }
-        std::printf("[vokie] correctness OK\n");
+        std::printf("[ViKiE] correctness OK\n");
     }
 
     // Throughput sweep: repeated dispatches on persistent buffers, best of 3.
@@ -124,7 +124,7 @@ int main(int argc, char** argv) {
         vkrt::Buffer<float> gpu_x = dev.alloc_device<float>(b.K);
         vkrt::Buffer<float> gpu_o = dev.alloc_device<float>(b.M);
         if (!gpu_w.upload(data.w) || !gpu_x.upload(data.x)) {
-            std::fprintf(stderr, "[vokie] FAIL: upload at M=%u K=%u\n", b.M, b.K);
+            std::fprintf(stderr, "[ViKiE] FAIL: upload at M=%u K=%u\n", b.M, b.K);
             return 1;
         }
 
@@ -153,16 +153,16 @@ int main(int argc, char** argv) {
         std::vector<float> out(b.M);
         std::vector<double> ref(b.M);
         if (!gpu_o.download(out)) {
-            std::fprintf(stderr, "[vokie] FAIL: download at M=%u K=%u\n", b.M, b.K);
+            std::fprintf(stderr, "[ViKiE] FAIL: download at M=%u K=%u\n", b.M, b.K);
             return 1;
         }
         gemv_cpu_ref(data.w, b.M, b.K, data.x, ref);
         const double err = max_rel_err(out, ref);
-        std::printf("[vokie] bench M=%-5u K=%-5u %7.1f GFLOP/s (max_rel_err=%.3e) %s\n",
+        std::printf("[ViKiE] bench M=%-5u K=%-5u %7.1f GFLOP/s (max_rel_err=%.3e) %s\n",
                     b.M, b.K, best_gflops, err, err < 1e-4 ? "OK" : "FAIL");
         if (err >= 1e-4) return 1;
     }
 
-    std::printf("[vokie] all good\n");
+    std::printf("[ViKiE] all good\n");
     return 0;
 }

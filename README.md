@@ -1,5 +1,7 @@
 # ViKiE
 
+**ViKiE** — short for *VKe* (**V**ulkan **k**ernel **e**ngine), spelled up so it's a name you can say ("Vicky").
+
 **A learning project: an LLM inference engine built on [vkslang](https://github.com/dgrat/vkslang)** — CUDA-like C++23 compute on Vulkan 1.3 + Slang.
 
 The goal is not to beat llama.cpp, but to understand from the ground up what an inference engine actually consists of: model loading, quantized kernels, attention, KV cache, sampling, and serving — each built as a Slang kernel or C++23 component on top of `vkrt`/`vkstream`.
