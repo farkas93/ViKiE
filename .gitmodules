@@ -1,0 +1,3 @@
+[submodule "third_party/vkslang"]
+	path = third_party/vkslang
+	url = https://github.com/dgrat/vkslang.git
